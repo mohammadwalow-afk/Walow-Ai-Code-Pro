@@ -24,6 +24,8 @@ pre{direction:ltr;text-align:left;background:#04102a;padding:12px;border-radius:
 img.res{max-width:100%;border-radius:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
 small{opacity:.8}
+#nav{position:sticky;top:76px;z-index:4;background:#071633;padding:8px 0;margin:0}
+#nav button{padding:8px 11px;font-size:14px}
 </style></head><body>
 <header><div class="logo">W</div><div><h1>Walow AI Code Pro</h1><div class="sub">ماذا تريد أن نبني؟</div></div></header>
 <main>
@@ -31,19 +33,27 @@ small{opacity:.8}
 <button data-m="chat" class="on">دردشة</button><button data-m="coder">مبرمج</button>
 <button data-m="analyze">تحليل كود</button><button data-m="agent">وكيل</button>
 </div>
-<div class="card"><b>الإعدادات</b>
+<div class="row" id="nav">
+<button onclick="goTop()">🏠 الرئيسية</button>
+<button class="ghost" onclick="goTo('secChat')">🤖 الوكيل</button>
+<button class="ghost" onclick="goTo('secDraw')">🎨 الرسم</button>
+<button class="ghost" onclick="goTo('secFiles')">📁 الملفات</button>
+<button class="ghost" onclick="goTo('secSet')">⚙️ الإعدادات</button>
+<button class="ghost" onclick="goTo('preview')">👁️ المعاينة</button>
+</div>
+<div class="card" id="secSet"><b>الإعدادات</b>
 <input id="key" type="password" placeholder="مفتاح Gemini API (يبقى في متصفحك فقط)">
 <div class="row"><input id="tmodel" value="auto" placeholder="نموذج النص: auto" style="flex:1"><input id="imodel" value="auto" placeholder="نموذج الصور: auto" style="flex:1"></div>
 <div class="row"><input id="cfid" placeholder="Cloudflare Account ID" style="flex:1"><input id="cftok" type="password" placeholder="Cloudflare API Token" style="flex:1"></div>
 <small>Cloudflare مجاني ١٠٠٠٠ وحدة يوميا، وهو طريق تحويل الرسم عند فشل Gemini. يبقى في هاتفك فقط.</small><br>
 <button onclick="saveSet()">حفظ الإعدادات</button> <small id="saved"></small></div>
 
-<div class="card"><b>ملفات المشروع</b><br><small>ارفع عدة ملفات دفعة واحدة، يقرأها التطبيق بنفسه.</small>
+<div class="card" id="secFiles"><b>ملفات المشروع</b><br><small>ارفع عدة ملفات دفعة واحدة، يقرأها التطبيق بنفسه.</small>
 <input type="file" id="files" multiple>
 <div id="filelist"></div>
 <div class="row"><button class="ghost" onclick="selfUpdate()">🔄 تحديث التطبيق نفسه</button></div></div>
 
-<div class="card"><b>🎨 رسم الطفل ← صورة واقعية طبق الأصل</b>
+<div class="card" id="secDraw"><b>🎨 رسم الطفل ← صورة واقعية طبق الأصل</b>
 <div class="row"><button type="button" onclick="document.getElementById('drawCam').click()">📷 كاميرا</button><button type="button" class="ghost" onclick="document.getElementById('draw').click()">🖼️ المعرض</button></div>
 <input type="file" id="drawCam" accept="image/*" capture="environment" style="display:none">
 <input type="file" id="draw" accept="image/*" style="display:none">
@@ -55,7 +65,7 @@ small{opacity:.8}
 <div class="row"><button class="ghost" onclick="dlResult()">تنزيل الصورة الواقعية</button></div>
 <div id="drawmsg" style="overflow-wrap:anywhere;line-height:1.8"></div></div>
 
-<div id="chat"></div>
+<div id="secChat"></div><div id="chat"></div>
 <div class="card"><textarea id="inp" rows="3" placeholder="اكتب طلبك هنا..."></textarea>
 <div class="row"><button onclick="send()">إرسال</button></div></div>
 <div id="preview"></div>
@@ -66,6 +76,8 @@ const $=id=>document.getElementById(id);
 $('key').value=localStorage.getItem('walow_key')||'';$('cfid').value=localStorage.getItem('walow_cfid')||'';$('cftok').value=localStorage.getItem('walow_cftok')||'';
 $('tmodel').value=localStorage.getItem('walow_tm')||$('tmodel').value;
 let savedIm=localStorage.getItem('walow_im');$('imodel').value=(savedIm&&savedIm.indexOf('preview')<0)?savedIm:'auto';
+function goTop(){window.scrollTo({top:0,behavior:'smooth'})}
+function goTo(id){const e=$(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 function saveSet(){localStorage.setItem('walow_key',$('key').value.trim());localStorage.setItem('walow_tm',$('tmodel').value.trim());localStorage.setItem('walow_im',$('imodel').value.trim());localStorage.setItem('walow_cfid',$('cfid').value.trim());localStorage.setItem('walow_cftok',$('cftok').value.trim());$('saved').textContent='تم الحفظ ✓'}
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b))});
 $('files').onchange=async e=>{projectFiles=[];for(const f of e.target.files){projectFiles.push({name:f.name,text:await f.text()})}$('filelist').innerHTML=projectFiles.map(f=>'📄 '+f.name+' ('+f.text.length+' حرف)').join('<br>')};
@@ -93,7 +105,7 @@ const msg=String(lastErr&&lastErr.message||'');
 if(msg.indexOf('limit: 0')>=0||msg.indexOf('quota')>=0)
 throw new Error('جرّب التطبيق كل نماذج الصور تلقائيا، وكلها ردت بأن حصة توليد الصور في الخطة المجانية صفر. هذا ليس عطل التطبيق ولا المفتاح، جوجل لا تعطي توليد صور مجانيا عبر API. الحل: تفعيل الدفع في مشروع المفتاح، أو تحويل الرسم هنا معي.');
 throw lastErr}
-async function send(promptOverride){const q=promptOverride||$('inp').value.trim();if(!q)return;addMsg(q,true);const wait=addMsg('...يفكر');
+async function send(promptOverride){const q=promptOverride||$('inp').value.trim();if(!q)return;$('inp').value='';addMsg(q,true);const wait=addMsg('...يفكر');
 let ctx=projectFiles.map(f=>'\n\n--- ملف: '+f.name+' ---\n'+f.text.slice(0,60000)).join('');
 try{const j=await gemini([{text:SYS[mode]+ctx+'\n\nالطلب: '+q}],$('tmodel').value.trim());
 const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
@@ -115,7 +127,7 @@ $('draw').onchange=drawPick;$('drawCam').onchange=drawPick;
 async function cloudflareDraw(strict){
 const id=$('cfid').value.trim(),tok=$('cftok').value.trim();
 if(!id||!tok)throw new Error('ضع Cloudflare Account ID و API Token في الإعدادات، فهو الطريق المجاني للرسم');
-let prompt=$('drawnote').value.trim()||'object from a child drawing';
+let prompt=(window._drawNote||'').trim()||'object from a child drawing';
 try{const j=await gemini([{text:'Translate to a short English image prompt only, no explanation: realistic photo of '+prompt}],'auto');
 prompt=j.candidates[0].content.parts.map(x=>x.text||'').join('').trim()||prompt}catch(e){}
 prompt+=', photorealistic, same shape and proportions as the drawing, same side view, natural background, detailed texture';
@@ -126,11 +138,11 @@ body:JSON.stringify({prompt:prompt,image:bytes,strength:strict?0.45:0.65,guidanc
 if(!r.ok){const t=await r.text();throw new Error('Cloudflare '+r.status+': '+t.slice(0,300))}
 const blob=await r.blob();resultUrl=URL.createObjectURL(blob);$('result').src=resultUrl;
 $('drawmsg').textContent='تم ✓ (Cloudflare) قارنها بالأصل، وإن خان اضغط اضبط أكثر فيقترب من خطوط الرسم.'}
-async function convertDraw(strict){if(!drawB64){alert('اختر رسم الطفل أولا');return}
+async function convertDraw(strict){if(!drawB64){alert('اختر رسم الطفل أولا');return}const note=$('drawnote').value;window._drawNote=note;$('drawnote').value='';
 $('drawmsg').textContent='...يحوّل';
 const base='حوّل رسم الطفل في الصورة إلى مجسّم مسطّح واقعي الخامة مصوّر من نفس زاوية الرسم تماما، بنفس الخط الخارجي طبق الأصل حرفيا، كأن خطوط القلم نفسها صارت جسما. ممنوع التصحيح وممنوع التجميل وممنوع جعله شيئا طبيعيا. الفيزياء والواقعية لا تهم: الأجزاء الرفيعة تبقى رفيعة كالخطوط ولو بدا الوقوف مستحيلا، وعدد الأجزاء ونسبها وأحجامها ومواضعها وانحناءاتها وخربشاتها كما رسمها الطفل تماما، فالميزان بثلاث أرجل يبقى بثلاث والسيارة بخمسة إطارات مختلفة الأحجام أو شبه مربعة تبقى كما هي. لا منظور ولا تدوير ولا أجزاء إضافية ولا حذف أي خربشة. التغيير المسموح فقط هو الخامة والملمس والإضاءة والظل، ويجوز وضع خلفية طبيعية.';
 const extra=strict?' اضبط أكثر: شدّد على الأجزاء الرفيعة والخط الخارجي ومنع التصحيح منعا باتا، وقارن كل جزء بالرسم قبل الإخراج.':'';
-try{const j=await gemini([{text:base+extra+' '+$('drawnote').value},{inline_data:{mime_type:drawMime,data:drawB64}}],$('imodel').value.trim());
+try{const j=await gemini([{text:base+extra+' '+note},{inline_data:{mime_type:drawMime,data:drawB64}}],$('imodel').value.trim());
 const p=j.candidates[0].content.parts.find(x=>x.inlineData||x.inline_data);
 if(!p)throw new Error('لم ترجع صورة، جرّب اضبط أكثر أو غيّر نموذج الصور في الإعدادات');
 const d=(p.inlineData||p.inline_data);resultUrl='data:'+(d.mimeType||d.mime_type||'image/png')+';base64,'+d.data;
