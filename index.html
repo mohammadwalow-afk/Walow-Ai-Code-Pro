@@ -103,7 +103,7 @@ d.innerHTML='<button>نسخ الكود</button><button>تنزيل index.html</bu
 const bs=d.querySelectorAll('button');
 bs[0].onclick=()=>navigator.clipboard.writeText(code);
 bs[1].onclick=()=>dl(new Blob([code],{type:'text/html'}),'index.html');
-bs[2].onclick=()=>{$('preview').innerHTML='<iframe sandbox="allow-scripts" style="width:100%;height:520px;border:0;border-radius:14px;background:#fff"></iframe>';$('preview').querySelector('iframe').srcdoc=code};
+bs[2].onclick=()=>{$('preview').innerHTML='<iframe allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" style="width:100%;height:520px;border:0;border-radius:14px;background:#fff"></iframe>';$('preview').querySelector('iframe').srcdoc=code};
 $('chat').appendChild(d)}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 function selfUpdate(){if(!projectFiles.length){alert('ارفع ملف index.html الخاص بالتطبيق أولا من ملفات المشروع');return}
