@@ -40,6 +40,7 @@ small{opacity:.8}
 <button class="ghost" onclick="goTo('secFiles')">📁 الملفات</button>
 <button class="ghost" onclick="goTo('secSet')">⚙️ الإعدادات</button>
 <button class="ghost" onclick="goTo('preview')">👁️ المعاينة</button>
+<button class="ghost" onclick="newChat()">🆕 محادثة جديدة</button>
 </div>
 <div class="card" id="secSet"><b>الإعدادات</b>
 <input id="key" type="password" placeholder="مفتاح Gemini API (يبقى في متصفحك فقط)">
@@ -82,6 +83,10 @@ function saveSet(){localStorage.setItem('walow_key',$('key').value.trim());local
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b))});
 $('files').onchange=async e=>{projectFiles=[];for(const f of e.target.files){projectFiles.push({name:f.name,text:await f.text()})}$('filelist').innerHTML=projectFiles.map(f=>'📄 '+f.name+' ('+f.text.length+' حرف)').join('<br>')};
 function addMsg(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').appendChild(d);d.scrollIntoView();return d}
+let history=[];try{history=JSON.parse(localStorage.getItem('walow_hist')||'[]')}catch(e){history=[]}
+history.forEach(m=>addMsg(m.t,m.me));
+function saveHist(){try{localStorage.setItem('walow_hist',JSON.stringify(history.slice(-30)))}catch(e){history=history.slice(-10);try{localStorage.setItem('walow_hist',JSON.stringify(history))}catch(e2){}}}
+function newChat(){if(!confirm('بدء محادثة جديدة؟ ستنحذف المحادثة المحفوظة'))return;history=[];localStorage.removeItem('walow_hist');$('chat').innerHTML='';$('preview').innerHTML='';goTop()}
 const SYS={chat:'أنت Walow AI Code Pro، مساعد عربي بالفصحى، واضح ومباشر.',
 coder:'أنت مبرمج خبير. الكود بالإنجليزية فقط والشرح بالفصحى خارج الكود. سلّم كودا كاملا جاهزا داخل كتلة كود واحدة.',
 analyze:'حلّل الكود المرفق: الأخطاء، سببها، والإصلاح الكامل. الكود بالإنجليزية والشرح بالفصحى.',
@@ -105,10 +110,11 @@ const msg=String(lastErr&&lastErr.message||'');
 if(msg.indexOf('limit: 0')>=0||msg.indexOf('quota')>=0)
 throw new Error('جرّب التطبيق كل نماذج الصور تلقائيا، وكلها ردت بأن حصة توليد الصور في الخطة المجانية صفر. هذا ليس عطل التطبيق ولا المفتاح، جوجل لا تعطي توليد صور مجانيا عبر API. الحل: تفعيل الدفع في مشروع المفتاح، أو تحويل الرسم هنا معي.');
 throw lastErr}
-async function send(promptOverride){const q=promptOverride||$('inp').value.trim();if(!q)return;$('inp').value='';addMsg(q,true);const wait=addMsg('...يفكر');
+async function send(promptOverride){const q=promptOverride||$('inp').value.trim();if(!q)return;$('inp').value='';addMsg(q,true);history.push({t:q,me:true});saveHist();const wait=addMsg('...يفكر');
 let ctx=projectFiles.map(f=>'\n\n--- ملف: '+f.name+' ---\n'+f.text.slice(0,60000)).join('');
-try{const j=await gemini([{text:SYS[mode]+ctx+'\n\nالطلب: '+q}],$('tmodel').value.trim());
-const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
+let histTxt=history.slice(0,-1).map(m=>(m.me?'المستخدم: ':'الوكيل: ')+m.t.replace(/```[\s\S]*?```/g,'[كود سُلّم سابقا]')).join('\n\n').slice(-40000);
+try{const j=await gemini([{text:SYS[mode]+ctx+(histTxt?'\n\n--- المحادثة السابقة، تذكّرها وابنِ عليها ولا تبدأ من جديد ---\n'+histTxt:'')+'\n\nالطلب الحالي: '+q}],$('tmodel').value.trim());
+const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;history.push({t:t,me:false});saveHist();codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
 function codeTools(t){const m=t.match(/```(?:html)?\n([\s\S]*?)```/);if(!m)return;const code=m[1];
 const d=document.createElement('div');d.className='row';
 d.innerHTML='<button>نسخ الكود</button><button>تنزيل index.html</button><button>معاينة حية</button>';
