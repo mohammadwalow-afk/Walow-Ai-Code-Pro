@@ -67,12 +67,18 @@ small{opacity:.8}
 <div id="drawmsg" style="overflow-wrap:anywhere;line-height:1.8"></div></div>
 
 <div id="secChat"></div><div id="chat"></div>
-<div class="card"><textarea id="inp" rows="3" placeholder="اكتب طلبك هنا..."></textarea>
-<div class="row"><button onclick="send()">إرسال</button></div></div>
+<div class="card" id="secAsk"><textarea id="inp" rows="3" placeholder="اكتب طلبك هنا... أو أرفق صورة خطأ واسأل عنها"></textarea>
+<div id="attachPrev"></div>
+<div class="row"><button onclick="send()">إرسال</button>
+<button class="ghost" type="button" onclick="document.getElementById('chatCam').click()">📷 صورة خطأ</button>
+<button class="ghost" type="button" onclick="document.getElementById('chatImg').click()">🖼️ إرفاق صورة</button>
+<button class="ghost" onclick="dlChat()">⬇️ تنزيل المحادثة</button></div>
+<input type="file" id="chatCam" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="chatImg" accept="image/*" style="display:none"></div>
 <div id="preview"></div>
 </main>
 <script>
-let mode='chat', projectFiles=[], drawB64='', drawMime='image/jpeg', resultUrl='';
+let mode='chat', projectFiles=[], drawB64='', drawMime='image/jpeg', resultUrl='', chatImgB64='', chatImgMime='image/jpeg';
 const $=id=>document.getElementById(id);
 $('key').value=localStorage.getItem('walow_key')||'';$('cfid').value=localStorage.getItem('walow_cfid')||'';$('cftok').value=localStorage.getItem('walow_cftok')||'';
 $('tmodel').value=localStorage.getItem('walow_tm')||$('tmodel').value;
@@ -82,15 +88,31 @@ function goTo(id){const e=$(id);if(e)e.scrollIntoView({behavior:'smooth',block:'
 function saveSet(){localStorage.setItem('walow_key',$('key').value.trim());localStorage.setItem('walow_tm',$('tmodel').value.trim());localStorage.setItem('walow_im',$('imodel').value.trim());localStorage.setItem('walow_cfid',$('cfid').value.trim());localStorage.setItem('walow_cftok',$('cftok').value.trim());$('saved').textContent='تم الحفظ ✓'}
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b))});
 $('files').onchange=async e=>{projectFiles=[];for(const f of e.target.files){projectFiles.push({name:f.name,text:await f.text()})}$('filelist').innerHTML=projectFiles.map(f=>'📄 '+f.name+' ('+f.text.length+' حرف)').join('<br>')};
-function addMsg(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').appendChild(d);d.scrollIntoView();return d}
+function addMsg(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').appendChild(d);
+if(!me&&t!=='...يفكر')msgTools(d);
+d.scrollIntoView();return d}
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t)}
+catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+if(btn){const o=btn.textContent;btn.textContent='تم النسخ ✓ الصقه الآن';setTimeout(()=>btn.textContent=o,1800)}}
+function msgTools(d){const r=document.createElement('div');r.className='row';
+r.innerHTML='<button>📋 نسخ الكود</button><button class="ghost">نسخ الرد كله</button><button class="ghost">⬇️ تنزيل</button>';
+const bs=r.querySelectorAll('button');
+bs[0].onclick=()=>{const m=d.textContent.match(/```(?:\w+)?\n([\s\S]*?)```/);copyText(m?m[1]:d.textContent,bs[0])};
+bs[1].onclick=()=>copyText(d.textContent,bs[1]);
+bs[2].onclick=()=>{const m=d.textContent.match(/```(?:html)?\n([\s\S]*?)```/);
+if(m)dl(new Blob([m[1]],{type:'text/html'}),'index.html');
+else dl(new Blob([d.textContent],{type:'text/plain;charset=utf-8'}),'walow-reply.txt')};
+d.after(r)}
+function dlChat(){const t=history.map(m=>(m.me?'أنا: ':'الوكيل: ')+m.t).join('\n\n---\n\n');
+dl(new Blob([t],{type:'text/plain;charset=utf-8'}),'walow-chat.txt')}
 let history=[];try{history=JSON.parse(localStorage.getItem('walow_hist')||'[]')}catch(e){history=[]}
 history.forEach(m=>addMsg(m.t,m.me));
 function saveHist(){try{localStorage.setItem('walow_hist',JSON.stringify(history.slice(-30)))}catch(e){history=history.slice(-10);try{localStorage.setItem('walow_hist',JSON.stringify(history))}catch(e2){}}}
 function newChat(){if(!confirm('بدء محادثة جديدة؟ ستنحذف المحادثة المحفوظة'))return;history=[];localStorage.removeItem('walow_hist');$('chat').innerHTML='';$('preview').innerHTML='';goTop()}
 const SYS={chat:'أنت Walow AI Code Pro، مساعد عربي بالفصحى، واضح ومباشر.',
-coder:'أنت مبرمج خبير. الكود بالإنجليزية فقط والشرح بالفصحى خارج الكود. سلّم كودا كاملا جاهزا داخل كتلة كود واحدة.',
+coder:'أنت مبرمج خبير. الكود بالإنجليزية فقط والشرح بالفصحى خارج الكود. سلّم كودا كاملا جاهزا داخل كتلة كود واحدة. التصميم إلزاميا على طراز Walow: خلفية كحلية #071633، بطاقات #0a214d بحدود #1d3f7d وزوايا 16px، أزرار زرقاء #1256c9 بزوايا 12px، الأحمر #e53935 للتمييز والخطر فقط، عنوان علوي متدرج من #0b2a6b إلى #1256c9، عربي RTL بخط system-ui.',
 analyze:'حلّل الكود المرفق: الأخطاء، سببها، والإصلاح الكامل. الكود بالإنجليزية والشرح بالفصحى.',
-agent:'أنت وكيل برمجة. ممنوع الاستجواب نهائيا: لا تسأل عن اللغة أو التصميم أو الدوال، افترض الافتراضات بنفسك (ملف HTML واحد، تصميم داكن أزرق، كل الدوال المعتادة). اعرض خطة قصيرة بعلامات ✅ ثم سلّم الملف الكامل فقط داخل كتلة كود واحدة. لا تقرير نواقص ولا أسئلة.'};
+agent:'أنت وكيل برمجة. ممنوع الاستجواب نهائيا: لا تسأل عن اللغة أو التصميم أو الدوال، افترض الافتراضات بنفسك (ملف HTML واحد، تصميم داكن أزرق، كل الدوال المعتادة). اعرض خطة قصيرة بعلامات ✅ ثم سلّم الملف الكامل فقط داخل كتلة كود واحدة. لا تقرير نواقص ولا أسئلة. التصميم إلزاميا على طراز Walow: خلفية كحلية #071633، بطاقات #0a214d بحدود #1d3f7d وزوايا 16px، أزرار زرقاء #1256c9 بزوايا 12px، الأحمر #e53935 للتمييز والخطر فقط، عنوان علوي متدرج من #0b2a6b إلى #1256c9، عربي RTL بخط system-ui.'};
 async function geminiOne(parts,model){const k=$('key').value.trim();if(!k)throw new Error('ضع مفتاح Gemini في الإعدادات أولا');
 const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
 const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
@@ -110,22 +132,70 @@ const msg=String(lastErr&&lastErr.message||'');
 if(msg.indexOf('limit: 0')>=0||msg.indexOf('quota')>=0)
 throw new Error('جرّب التطبيق كل نماذج الصور تلقائيا، وكلها ردت بأن حصة توليد الصور في الخطة المجانية صفر. هذا ليس عطل التطبيق ولا المفتاح، جوجل لا تعطي توليد صور مجانيا عبر API. الحل: تفعيل الدفع في مشروع المفتاح، أو تحويل الرسم هنا معي.');
 throw lastErr}
-async function send(promptOverride){const q=promptOverride||$('inp').value.trim();if(!q)return;$('inp').value='';addMsg(q,true);history.push({t:q,me:true});saveHist();const wait=addMsg('...يفكر');
+async function send(promptOverride){let q=promptOverride||$('inp').value.trim();if(!q&&chatImgB64)q='انظر إلى الصورة المرفقة، ما الخطأ فيها وكيف أصلحه؟';if(!q)return;$('inp').value='';const imgB64=chatImgB64,imgMime=chatImgMime;chatImgB64='';$('attachPrev').innerHTML='';addMsg(q,true);history.push({t:q,me:true});saveHist();const wait=addMsg('...يفكر');
 let ctx=projectFiles.map(f=>'\n\n--- ملف: '+f.name+' ---\n'+f.text.slice(0,60000)).join('');
 let histTxt=history.slice(0,-1).map(m=>(m.me?'المستخدم: ':'الوكيل: ')+m.t.replace(/```[\s\S]*?```/g,'[كود سُلّم سابقا]')).join('\n\n').slice(-40000);
-try{const j=await gemini([{text:SYS[mode]+ctx+(histTxt?'\n\n--- المحادثة السابقة، تذكّرها وابنِ عليها ولا تبدأ من جديد ---\n'+histTxt:'')+'\n\nالطلب الحالي: '+q}],$('tmodel').value.trim());
-const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;history.push({t:t,me:false});saveHist();codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
+try{const parts=[{text:SYS[mode]+ctx+(histTxt?'\n\n--- المحادثة السابقة، تذكّرها وابنِ عليها ولا تبدأ من جديد ---\n'+histTxt:'')+'\n\nالطلب الحالي: '+q}];if(imgB64)parts.push({inline_data:{mime_type:imgMime,data:imgB64}});const j=await gemini(parts,$('tmodel').value.trim());
+const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;msgTools(wait);history.push({t:t,me:false});saveHist();codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
 function codeTools(t){const m=t.match(/```(?:html)?\n([\s\S]*?)```/);if(!m)return;const code=m[1];
 const d=document.createElement('div');d.className='row';
-d.innerHTML='<button>نسخ الكود</button><button>تنزيل index.html</button><button>معاينة حية</button>';
+d.innerHTML='<button>📋 نسخ الكود</button><button>تنزيل index.html</button><button>معاينة حية</button><button>📦 حزمة التثبيت والأيقونات</button>';
 const bs=d.querySelectorAll('button');
-bs[0].onclick=()=>navigator.clipboard.writeText(code);
+bs[0].onclick=()=>copyText(code,bs[0]);
 bs[1].onclick=()=>dl(new Blob([code],{type:'text/html'}),'index.html');
 bs[2].onclick=()=>{$('preview').innerHTML='<iframe allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" style="width:100%;height:520px;border:0;border-radius:14px;background:#fff"></iframe>';$('preview').querySelector('iframe').srcdoc=code};
-$('chat').appendChild(d)}
+bs[3].onclick=()=>makePackage(code);$('chat').appendChild(d)}
+
+function makeIcon(size,letter,color){return new Promise(res=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,size,size);g.addColorStop(0,color);g.addColorStop(1,'#071633');x.fillStyle=g;
+const r=size*0.22;x.beginPath();x.roundRect(0,0,size,size,r);x.fill();
+x.fillStyle='#fff';x.font='900 '+(size*0.52)+'px system-ui,Arial';x.textAlign='center';x.textBaseline='middle';
+x.fillText(letter,size/2,size*0.47);
+x.fillStyle='#e53935';x.beginPath();x.moveTo(size*0.14,size*0.78);x.lineTo(size*0.14,size*0.92);x.lineTo(size*0.30,size*0.85);x.closePath();x.fill();
+c.toBlob(b=>res(b),'image/png')})}
+const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function zipStore(files){const enc=new TextEncoder();let offset=0;const chunks=[],central=[];
+for(const f of files){const name=enc.encode(f.name);const data=new Uint8Array(await f.blob.arrayBuffer());const crc=crc32(data);
+const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(8,0x0800,true);
+lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);
+chunks.push(new Uint8Array(lh.buffer),name,data);
+const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(10,0x0800,true);
+ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);ch.setUint32(42,offset,true);
+central.push(new Uint8Array(ch.buffer),name);offset+=30+name.length+data.length}
+let csize=0;central.forEach(c=>csize+=c.length);
+const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);
+end.setUint32(12,csize,true);end.setUint32(16,offset,true);
+return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:'application/zip'})}
+async function makePackage(code){
+const tm=code.match(/<title>([^<]+)<\/title>/i);
+let name=prompt('اسم التطبيق على الشاشة:',tm?tm[1].trim():'Walow App');if(name===null)return;name=name.trim()||'Walow App';
+let letter=prompt('حرف أو رمز الأيقونة:',name.replace(/[^A-Za-z\u0600-\u06FF]/g,'').charAt(0).toUpperCase()||'W');if(letter===null)return;letter=(letter.trim()||'W').slice(0,2);
+let color=prompt('لون الأيقونة:', '#1256c9');if(color===null)return;color=color.trim()||'#1256c9';
+let html=code;
+if(!/rel=["']manifest/.test(html))html=html.replace(/<\/head>/i,'<link rel="manifest" href="manifest.json"><meta name="theme-color" content="'+color+'"><link rel="icon" href="icon-192.png"></head>');
+if(!/serviceWorker/.test(html))html=html.replace(/<\/body>/i,"<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');<\/script></body>");
+
+if(!/walow-style/.test(html)){const st='<style id="walow-style">body{background:#071633!important;color:#fff;font-family:system-ui,Arial}button{background:#1256c9;color:#fff;border:0;border-radius:12px;padding:11px 14px;cursor:pointer}input,textarea,select{background:#0a214d;color:#fff;border:1px solid #2a4d8f;border-radius:12px;padding:12px}.card{background:#0a214d;border:1px solid #1d3f7d;border-radius:16px}</style>';
+html=html.replace(/<\/head>/i,st+'</head>')}
+const manifest=JSON.stringify({name:name,short_name:name.slice(0,12),start_url:'./index.html',display:'standalone',background_color:'#071633',theme_color:color,icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]},null,2);
+const sw="const C='walow-app-v1';const F=['./','index.html','manifest.json','icon-192.png','icon-512.png'];\nself.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));\nself.addEventListener('activate',e=>e.waitUntil(clients.claim()));\nself.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const x=r.clone();caches.open(C).then(c=>c.put(e.request,x));return r}).catch(()=>caches.match(e.request)))});";
+const files=[{name:'index.html',blob:new Blob([html],{type:'text/html'})},
+{name:'manifest.json',blob:new Blob([manifest],{type:'application/json'})},
+{name:'sw.js',blob:new Blob([sw],{type:'text/javascript'})},
+{name:'icon-192.png',blob:await makeIcon(192,letter,color)},
+{name:'icon-512.png',blob:await makeIcon(512,letter,color)},
+{name:'README.txt',blob:new Blob(['حزمة تثبيت '+name+' من Walow AI Code Pro\n\nالملفات: index.html و manifest.json و sw.js و icon-192.png و icon-512.png\nارفعها كلها كما هي إلى مستودع GitHub، فعّل Pages، افتح الرابط في كروم، ثم من القائمة: تثبيت التطبيق / إضافة إلى الشاشة الرئيسية.\nالمانيفست خارج الإندكس، وداخل الإندكس سطر الربط فقط.'],{type:'text/plain;charset=utf-8'})}];
+dl(await zipStore(files),name.replace(/\s+/g,'-').toLowerCase()+'-install.zip');
+alert('نزلت حزمة التثبيت: index و manifest و sw وأيقونتان. ارفعها كلها إلى GitHub ثم افتح الرابط وثبّت على الشاشة.')}
+
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
 function selfUpdate(){if(!projectFiles.length){alert('ارفع ملف index.html الخاص بالتطبيق أولا من ملفات المشروع');return}
 mode='agent';send('هذا كود تطبيقك أنت Walow AI Code Pro في الملفات المرفقة. اقرأه وحدّثه وحسّنه، وسلّم نسخة محدثة كاملة من index.html جاهزة للاستبدال في GitHub، مع الحفاظ على كل ميزاته: الأوضاع الأربعة، رفع الملفات، رسم الطفل طبق الأصل وزر اضبط أكثر، والتحديث الذاتي.')}
+const chatPick=e=>{const f=e.target.files[0];if(!f)return;chatImgMime=f.type||'image/jpeg';
+const r=new FileReader();r.onload=()=>{chatImgB64=r.result.split(',')[1];
+$('attachPrev').innerHTML='<img class="res" style="max-width:180px" src="'+r.result+'"><br><small>الصورة مرفقة، اكتب سؤالك عن الخطأ ثم إرسال</small>'};r.readAsDataURL(f)};
+$('chatImg').onchange=chatPick;$('chatCam').onchange=chatPick;
 const drawPick=e=>{const f=e.target.files[0];if(!f)return;drawMime=f.type||'image/jpeg';const r=new FileReader();
 r.onload=()=>{$('orig').src=r.result;drawB64=r.result.split(',')[1]};r.readAsDataURL(f)};
 $('draw').onchange=drawPick;$('drawCam').onchange=drawPick;
