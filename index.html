@@ -113,9 +113,9 @@ history.forEach(m=>addMsg(m.t,m.me));
 function saveHist(){try{localStorage.setItem('walow_hist',JSON.stringify(history.slice(-30)))}catch(e){history=history.slice(-10);try{localStorage.setItem('walow_hist',JSON.stringify(history))}catch(e2){}}}
 function newChat(){if(!confirm('بدء محادثة جديدة؟ ستنحذف المحادثة المحفوظة'))return;history=[];localStorage.removeItem('walow_hist');$('chat').innerHTML='';$('preview').innerHTML='';goTop()}
 const SYS={chat:'أنت Walow AI Code Pro، مساعد عربي بالفصحى، واضح ومباشر.',
-coder:'أنت مبرمج خبير. الكود بالإنجليزية فقط والشرح بالفصحى خارج الكود. سلّم كودا كاملا جاهزا داخل كتلة كود واحدة. ممنوع منعا باتا Flutter وDart وpubspec.yaml وReact وNode والمشاريع متعددة الملفات وشجرة المجلدات، إلا إن طلب المستخدم ذلك صراحة بالاسم. كل تطبيق تطلبه يكون ملف index.html واحدا كاملا يعمل وحده في المتصفح ويُثبّت على الشاشة، لأن زر حزمة التثبيت عندنا يضيف له manifest والأيقونات. إن خطر لك إطار عمل فتجاهله وابنِ بالجافاسكريبت الصافية. التصميم إلزاميا على طراز Walow: خلفية كحلية #071633، بطاقات #0a214d بحدود #1d3f7d وزوايا 16px، أزرار زرقاء #1256c9 بزوايا 12px، الأحمر #e53935 للتمييز والخطر فقط، عنوان علوي متدرج من #0b2a6b إلى #1256c9، عربي RTL بخط system-ui.',
+coder:'أنت مبرمج خبير. الكود بالإنجليزية فقط والشرح بالفصحى خارج الكود. سلّم كودا كاملا جاهزا داخل كتلة كود واحدة. ممنوع منعا باتا Flutter وDart وpubspec.yaml وReact وNode والمشاريع متعددة الملفات وشجرة المجلدات، إلا إن طلب المستخدم ذلك صراحة بالاسم. كل تطبيق تطلبه يكون ملف index.html واحدا كاملا يعمل وحده في المتصفح ويُثبّت على الشاشة، لأن زر حزمة التثبيت عندنا يضيف له manifest والأيقونات. إن خطر لك إطار عمل فتجاهله وابنِ بالجافاسكريبت الصافية.  إن طلب المستخدم صراحة لغة أخرى مثل بايثون أو جافا أو كوتلن أو سي بلس بلس، سلّم ملفا واحدا كاملا بتلك اللغة داخل كتلة كود موسومة باسم اللغة، واكتب اسم الملف في أول تعليق. التصميم إلزاميا على طراز Walow: خلفية كحلية #071633، بطاقات #0a214d بحدود #1d3f7d وزوايا 16px، أزرار زرقاء #1256c9 بزوايا 12px، الأحمر #e53935 للتمييز والخطر فقط، عنوان علوي متدرج من #0b2a6b إلى #1256c9، عربي RTL بخط system-ui.',
 analyze:'حلّل الكود المرفق: الأخطاء، سببها، والإصلاح الكامل. الكود بالإنجليزية والشرح بالفصحى.',
-agent:'أنت وكيل برمجة. ممنوع الاستجواب نهائيا: لا تسأل عن اللغة أو التصميم أو الدوال، افترض الافتراضات بنفسك (ملف HTML واحد، تصميم داكن أزرق، كل الدوال المعتادة). اعرض خطة قصيرة بعلامات ✅ ثم سلّم الملف الكامل فقط داخل كتلة كود واحدة. لا تقرير نواقص ولا أسئلة. ممنوع منعا باتا Flutter وDart وpubspec.yaml وReact وNode والمشاريع متعددة الملفات وشجرة المجلدات، إلا إن طلب المستخدم ذلك صراحة بالاسم. كل تطبيق تطلبه يكون ملف index.html واحدا كاملا يعمل وحده في المتصفح ويُثبّت على الشاشة، لأن زر حزمة التثبيت عندنا يضيف له manifest والأيقونات. إن خطر لك إطار عمل فتجاهله وابنِ بالجافاسكريبت الصافية. التصميم إلزاميا على طراز Walow: خلفية كحلية #071633، بطاقات #0a214d بحدود #1d3f7d وزوايا 16px، أزرار زرقاء #1256c9 بزوايا 12px، الأحمر #e53935 للتمييز والخطر فقط، عنوان علوي متدرج من #0b2a6b إلى #1256c9، عربي RTL بخط system-ui.'};
+agent:'أنت وكيل برمجة. ممنوع الاستجواب نهائيا: لا تسأل عن اللغة أو التصميم أو الدوال، افترض الافتراضات بنفسك (ملف HTML واحد، تصميم داكن أزرق، كل الدوال المعتادة). اعرض خطة قصيرة بعلامات ✅ ثم سلّم الملف الكامل فقط داخل كتلة كود واحدة. لا تقرير نواقص ولا أسئلة. ممنوع منعا باتا Flutter وDart وpubspec.yaml وReact وNode والمشاريع متعددة الملفات وشجرة المجلدات، إلا إن طلب المستخدم ذلك صراحة بالاسم. كل تطبيق تطلبه يكون ملف index.html واحدا كاملا يعمل وحده في المتصفح ويُثبّت على الشاشة، لأن زر حزمة التثبيت عندنا يضيف له manifest والأيقونات. إن خطر لك إطار عمل فتجاهله وابنِ بالجافاسكريبت الصافية.  إن طلب المستخدم صراحة لغة أخرى مثل بايثون أو جافا أو كوتلن أو سي بلس بلس، سلّم ملفا واحدا كاملا بتلك اللغة داخل كتلة كود موسومة باسم اللغة، واكتب اسم الملف في أول تعليق. التصميم إلزاميا على طراز Walow: خلفية كحلية #071633، بطاقات #0a214d بحدود #1d3f7d وزوايا 16px، أزرار زرقاء #1256c9 بزوايا 12px، الأحمر #e53935 للتمييز والخطر فقط، عنوان علوي متدرج من #0b2a6b إلى #1256c9، عربي RTL بخط system-ui.'};
 async function geminiOne(parts,model){const k=$('key').value.trim();if(!k)throw new Error('ضع مفتاح Gemini في الإعدادات أولا');
 const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
 const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
@@ -140,7 +140,10 @@ let ctx=projectFiles.map(f=>'\n\n--- ملف: '+f.name+' ---\n'+f.text.slice(0,60
 let histTxt=history.slice(0,-1).map(m=>(m.me?'المستخدم: ':'الوكيل: ')+m.t.replace(/```[\s\S]*?```/g,'[كود سُلّم سابقا]')).join('\n\n').slice(-40000);
 try{const parts=[{text:SYS[mode]+ctx+(histTxt?'\n\n--- المحادثة السابقة، تذكّرها وابنِ عليها ولا تبدأ من جديد ---\n'+histTxt:'')+'\n\nالطلب الحالي: '+q}];if(imgB64)parts.push({inline_data:{mime_type:imgMime,data:imgB64}});const j=await gemini(parts,$('tmodel').value.trim());
 const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;msgTools(wait);history.push({t:t,me:false});saveHist();codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
-function codeTools(t){const blocks=[...t.matchAll(/```(?:\w+)?\n([\s\S]*?)```/g)].map(x=>x[1]);
+function codeTools(t){const tagged=[...t.matchAll(/```(\w+)?\n([\s\S]*?)```/g)].map(x=>({lang:(x[1]||'').toLowerCase(),code:x[2]}));
+const blocks=tagged.map(x=>x.code);
+const other=tagged.find(x=>x.lang&&!['html','xml'].includes(x.lang));
+if(other&&!/^\s*(<!DOCTYPE html|<html)/i.test(other.code)){langCard(other.lang,other.code);return}
 const code=blocks.find(b=>/^\s*(<!DOCTYPE html|<html[\s>])/i.test(b)&&!/pubspec\.yaml|\.dart|import os/i.test(b.slice(0,2000)));
 if(!code){if(blocks.length){const d=document.createElement('div');d.className='msg';
 d.textContent='⚠️ هذا الرد ليس تطبيق HTML واحدا، بل ملفات مشروع. اضغط 🆕 محادثة جديدة ثم أعد الطلب، فيبنيه إندكس واحدا.';
@@ -151,7 +154,40 @@ const bs=d.querySelectorAll('button');
 bs[0].onclick=()=>copyText(code,bs[0]);
 bs[1].onclick=()=>dl(new Blob([code],{type:'text/html'}),'index.html');
 bs[2].onclick=()=>{$('preview').innerHTML='<iframe allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer" style="width:100%;height:520px;border:0;border-radius:14px;background:#fff"></iframe>';$('preview').querySelector('iframe').srcdoc=code};
-bs[3].onclick=()=>makePackage(code);$('chat').appendChild(d);fileCards(code)}
+bs[3].onclick=()=>makePackage(code);$('chat').appendChild(d);fileCards(code);selfTest(code)}
+function checkCode(lang,code){const errs=[];
+const bal=(a,b)=>{let n=0;for(const c of code){if(c===a)n++;if(c===b)n--;if(n<0)return false}return n===0};
+if(!bal('{','}'))errs.push('أقواس { } غير متوازنة');
+if(!bal('(',')'))errs.push('أقواس ( ) غير متوازنة');
+if(['js','javascript','ts','typescript'].includes(lang)){try{new Function(code)}catch(e){errs.push(e.message)}}
+if(['py','python'].includes(lang)){code.split('\n').forEach((l,i)=>{if(/^\s*(def|class|if|for|while|else|elif|try|except)\b/.test(l)&&!l.trim().endsWith(':'))errs.push('سطر '+(i+1)+': ينقصه : في آخره')})}
+return errs}
+function langCard(lang,code){
+const ext={python:'py',py:'py',java:'java',kotlin:'kt',kt:'kt',cpp:'cpp','c++':'cpp',c:'c',csharp:'cs',js:'js',javascript:'js',ts:'ts',php:'php',dart:'dart',go:'go',rust:'rs',sql:'sql',json:'json',css:'css'}[lang]||'txt';
+let fname='walow.'+ext;
+const cm=code.match(/class\s+([A-Z]\w*)/);if(lang==='java'&&cm)fname=cm[1]+'.java';
+const fn=code.match(/(?:file|filename)[:\s]+([\w.-]+)/i);if(fn)fname=fn[1];
+const errs=checkCode(lang,code);
+const c=document.createElement('div');c.className='filecard';
+c.innerHTML='📄<b>'+fname+'</b><small>'+lang+' — '+(errs.length?'⚠️ الفحص: '+errs.slice(0,3).join('؛ '):'✅ فحص الصياغة سليم')+'</small><br><br><button class="dl">Download</button> <button class="dl">📋 نسخ</button>';
+const bs=c.querySelectorAll('button');
+bs[0].onclick=()=>dl(new Blob([code],{type:'text/plain'}),fname);
+bs[1].onclick=()=>copyText(code,bs[1]);
+$('chat').appendChild(c);c.scrollIntoView()}
+function selfTest(code){
+const probe='<script>window.__errs=[];window.onerror=function(m){window.__errs.push(String(m))};<\/script>';
+const test=code.replace(/<head[^>]*>/i,m=>m+probe);
+const f=document.createElement('iframe');f.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+document.body.appendChild(f);f.srcdoc=test;
+setTimeout(()=>{let errs=[];try{errs=f.contentWindow.__errs||[]}catch(e){}
+f.remove();
+const d=document.createElement('div');d.className='msg';
+if(!errs.length){d.textContent='✅ فحص ذاتي: شغّلت التطبيق خفية ولم يظهر خطأ عند الإقلاع.';$('chat').appendChild(d)}
+else{d.textContent='⚠️ فحص ذاتي: ظهر خطأ عند الإقلاع: '+errs[0];
+const b=document.createElement('button');b.textContent='🔧 أصلحه تلقائيا';b.style.marginTop='8px';
+b.onclick=()=>send('أصلح هذا الخطأ الذي ظهر عند تشغيل التطبيق: '+errs.join(' | ')+'\nوسلّم index.html الكامل المصحح فقط.\n```html\n'+code+'\n```');
+d.appendChild(document.createElement('br'));d.appendChild(b);$('chat').appendChild(d)}
+d.scrollIntoView()},1500)}
 function fileCards(code){
 const tm=code.match(/<title>([^<]+)<\/title>/i);const name=tm?tm[1].trim():'Walow App';
 const slug=name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'walow-app';
