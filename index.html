@@ -103,7 +103,7 @@ const bs=r.querySelectorAll('button');
 bs[0].onclick=()=>{const m=d.textContent.match(/```(?:\w+)?\n([\s\S]*?)```/);copyText(m?m[1]:d.textContent,bs[0])};
 bs[1].onclick=()=>copyText(d.textContent,bs[1]);
 bs[2].onclick=()=>{const m=d.textContent.match(/```(?:html)?\n([\s\S]*?)```/);
-if(m&&/<!DOCTYPE html|<html[\s>]/i.test(m[1]))dl(new Blob([m[1]],{type:'text/html'}),'index.html');
+if(m&&/^\s*(<!DOCTYPE html|<html[\s>])/i.test(m[1]))dl(new Blob([m[1]],{type:'text/html'}),'index.html');
 else dl(new Blob([d.textContent],{type:'text/plain;charset=utf-8'}),'walow-reply.txt')};
 d.after(r)}
 function dlChat(){const t=history.map(m=>(m.me?'أنا: ':'الوكيل: ')+m.t).join('\n\n---\n\n');
@@ -121,10 +121,10 @@ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m
 const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
 const TEXT_MODELS=['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'];
 const IMAGE_MODELS=['gemini-3.1-flash-lite-image','gemini-3.1-flash-image','gemini-3-pro-image','gemini-2.5-flash-image'];
-async function gemini(parts,model){
+async function gemini(parts,model,kind){
 let list;
 if(model&&model!=='auto')list=[model];
-else list=(parts.some(x=>x.inline_data)?IMAGE_MODELS:TEXT_MODELS);
+else list=(kind==='image'?IMAGE_MODELS:TEXT_MODELS);
 let lastErr=null;
 for(const m of list){
 try{const j=await geminiOne(parts,m);window._walowModel=m;return j}
@@ -141,7 +141,7 @@ let histTxt=history.slice(0,-1).map(m=>(m.me?'المستخدم: ':'الوكيل:
 try{const parts=[{text:SYS[mode]+ctx+(histTxt?'\n\n--- المحادثة السابقة، تذكّرها وابنِ عليها ولا تبدأ من جديد ---\n'+histTxt:'')+'\n\nالطلب الحالي: '+q}];if(imgB64)parts.push({inline_data:{mime_type:imgMime,data:imgB64}});const j=await gemini(parts,$('tmodel').value.trim());
 const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;msgTools(wait);history.push({t:t,me:false});saveHist();codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
 function codeTools(t){const blocks=[...t.matchAll(/```(?:\w+)?\n([\s\S]*?)```/g)].map(x=>x[1]);
-const code=blocks.find(b=>/<!DOCTYPE html|<html[\s>]/i.test(b));
+const code=blocks.find(b=>/^\s*(<!DOCTYPE html|<html[\s>])/i.test(b)&&!/pubspec\.yaml|\.dart|import os/i.test(b.slice(0,2000)));
 if(!code){if(blocks.length){const d=document.createElement('div');d.className='msg';
 d.textContent='⚠️ هذا الرد ليس تطبيق HTML واحدا، بل ملفات مشروع. اضغط 🆕 محادثة جديدة ثم أعد الطلب، فيبنيه إندكس واحدا.';
 $('chat').appendChild(d)}return}
@@ -176,10 +176,10 @@ const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)
 function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
 async function zipStore(files){const enc=new TextEncoder();let offset=0;const chunks=[],central=[];
 for(const f of files){const name=enc.encode(f.name);const data=new Uint8Array(await f.blob.arrayBuffer());const crc=crc32(data);
-const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(8,0x0800,true);
+const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);
 lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);
 chunks.push(new Uint8Array(lh.buffer),name,data);
-const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(10,0x0800,true);
+const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);
 ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);ch.setUint32(42,offset,true);
 central.push(new Uint8Array(ch.buffer),name);offset+=30+name.length+data.length}
 let csize=0;central.forEach(c=>csize+=c.length);
@@ -239,7 +239,7 @@ async function convertDraw(strict){if(!drawB64){alert('اختر رسم الطف�
 $('drawmsg').textContent='...يحوّل';
 const base='حوّل رسم الطفل في الصورة إلى مجسّم مسطّح واقعي الخامة مصوّر من نفس زاوية الرسم تماما، بنفس الخط الخارجي طبق الأصل حرفيا، كأن خطوط القلم نفسها صارت جسما. ممنوع التصحيح وممنوع التجميل وممنوع جعله شيئا طبيعيا. الفيزياء والواقعية لا تهم: الأجزاء الرفيعة تبقى رفيعة كالخطوط ولو بدا الوقوف مستحيلا، وعدد الأجزاء ونسبها وأحجامها ومواضعها وانحناءاتها وخربشاتها كما رسمها الطفل تماما، فالميزان بثلاث أرجل يبقى بثلاث والسيارة بخمسة إطارات مختلفة الأحجام أو شبه مربعة تبقى كما هي. لا منظور ولا تدوير ولا أجزاء إضافية ولا حذف أي خربشة. التغيير المسموح فقط هو الخامة والملمس والإضاءة والظل، ويجوز وضع خلفية طبيعية.';
 const extra=strict?' اضبط أكثر: شدّد على الأجزاء الرفيعة والخط الخارجي ومنع التصحيح منعا باتا، وقارن كل جزء بالرسم قبل الإخراج.':'';
-try{const j=await gemini([{text:base+extra+' '+note},{inline_data:{mime_type:drawMime,data:drawB64}}],$('imodel').value.trim());
+try{const j=await gemini([{text:base+extra+' '+note},{inline_data:{mime_type:drawMime,data:drawB64}}],$('imodel').value.trim(),'image');
 const p=j.candidates[0].content.parts.find(x=>x.inlineData||x.inline_data);
 if(!p)throw new Error('لم ترجع صورة، جرّب اضبط أكثر أو غيّر نموذج الصور في الإعدادات');
 const d=(p.inlineData||p.inline_data);resultUrl='data:'+(d.mimeType||d.mime_type||'image/png')+';base64,'+d.data;
