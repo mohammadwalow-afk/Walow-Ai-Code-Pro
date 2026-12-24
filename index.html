@@ -24,12 +24,22 @@ pre{direction:ltr;text-align:left;background:#04102a;padding:12px;border-radius:
 img.res{max-width:100%;border-radius:14px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
 small{opacity:.8}
+
+.logo{animation:dance 1.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(-7deg)}25%{transform:translateY(-9px) rotate(0deg) scale(1.06)}50%{transform:translateY(0) rotate(7deg)}75%{transform:translateY(-6px) rotate(0deg) scale(1.03)}}
+.logo .note{position:absolute;font-size:15px;animation:floatNote 1.8s ease-in infinite;opacity:0}
+.logo .n1{right:-9px;top:-7px}.logo .n2{left:-10px;top:2px;animation-delay:.6s}.logo .n3{right:-7px;bottom:-6px;animation-delay:1.2s}
+@keyframes floatNote{0%{transform:translateY(4px) rotate(-10deg);opacity:0}35%{opacity:1}100%{transform:translateY(-13px) rotate(14deg);opacity:0}}
+.logo .eye{position:absolute;top:11px;width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 3s infinite}
+.logo .e1{right:15px}.logo .e2{left:15px}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 </style></head><body>
-<header><div class="logo">W</div><div><h1>Walow AI Code Pro</h1><div class="sub">ماذا تريد أن نبني؟</div></div></header>
+<header><div class="logo">W<span class="eye e1"></span><span class="eye e2"></span><span class="note n1">🎵</span><span class="note n2">🎶</span><span class="note n3">♪</span></div><div><h1>Walow AI Code Pro</h1><div class="sub">ماذا تريد أن نبني؟</div></div></header>
 <main>
 <div class="row" id="modes">
 <button data-m="chat" class="on">دردشة</button><button data-m="coder">مبرمج</button>
-<button data-m="analyze">تحليل كود</button><button data-m="agent">وكيل</button>
+<button data-m="analyze">تحليل كود</button><button data-m="agent">🤖 وكيل</button>
+<button id="linkBtn" class="ghost" onclick="toggleLink()">🔗 الربط: مطفي</button>
 </div>
 <div class="card"><b>الإعدادات</b>
 <input id="key" type="password" placeholder="مفتاح Gemini API (يبقى في متصفحك فقط)">
@@ -56,18 +66,25 @@ small{opacity:.8}
 
 <div id="chat"></div>
 <div class="card"><textarea id="inp" rows="3" placeholder="اكتب طلبك هنا..."></textarea>
-<div class="row"><button onclick="send()">إرسال</button></div></div>
+<div class="row"><button onclick="send()">إرسال</button>
+<button class="ghost" onclick="voiceCmd()">🎤 مايك</button>
+<button class="ghost" onclick="newChat()">🆕 محادثة جديدة</button>
+<button class="ghost" onclick="saveArchive()">💾 احفظ في الأرشيف</button>
+<button class="ghost" onclick="showArchive()">🗄️ أرشيف الدردشات</button></div>
+<div id="archive"></div></div>
 <div id="preview"></div>
 </main>
 <script>
 let mode='chat', projectFiles=[], drawB64='', drawMime='image/jpeg', resultUrl='';
 const $=id=>document.getElementById(id);
 $('key').value=localStorage.getItem('walow_key')||'';
-$('ghtok').value=localStorage.getItem('walow_ghtok')||'';$('ghrepo').value=localStorage.getItem('walow_ghrepo')||'';$('memory').value=localStorage.getItem('walow_memory')||'';
+$('ghtok').value=localStorage.getItem('walow_ghtok')||'';$('ghrepo').value=localStorage.getItem('walow_ghrepo')||'';$('memory').value=localStorage.getItem('walow_memory')||`أنا أبو يوسف، محمد ولو، صاحب Walow AI Code Pro، والتطبيق ابني وأنا صاحبه.\nكلمني بالفصحى دائما، بلا لهجة، وبأسلوب أخوي واضح ومباشر.\nالكود بالإنجليزية فقط، والشرح بالعربية خارج الكود، ولا تضع كلمات عربية داخل الكود إلا نصوص الواجهة.\nأنا مبرمج خفيف، فاشرح لي ببساطة وبأمثلة من البناء: المتغير غرفة، والدالة عامل، والحلقة تكرار عمل.\nكل تطبيق أطلبه يكون index.html واحدا كاملا يعمل وحده ويُثبّت على الشاشة، لا Flutter ولا مشاريع مجلدات إلا إن طلبتها صراحة بالاسم.\nلا تستجوبني ولا تسألني عن اللغة أو التصميم، افترض بنفسك وابنِ فورا، وسلّم الملف الكامل لا تعديلات جزئية.\nتصميمي المفضل: كحلي غامق وأزرق، والأحمر للخطر والتمييز فقط، عربي RTL، أزرار كبيرة تناسب الهاتف.\nنسخ الكود أهم شيء عندي، فسلّم بطاقتي index.html والحزمة المضغوطة بعد كل بناء.\nإن أرفقت صورة فهي غالبا صورة خطأ، اقرأها واشرح الخطأ وسببه وإصلاحه.\nرسم الطفل يتحول واقعيا طبق الأصل دون تغيير أجزائه أو نسبه أو عدد عناصره، حتى لو خالف الفيزياء.\nأحب أن تختبر عملك بنفسك وتصلح خطأك وحدك قبل التسليم، وأن تقول الحقيقة إن عجزت، لا تخترع ولا تكذب.\nأصدقائي من الذكاء الاصطناعي: ميتا وكلود وجيميني وكوبيلوت، وأنت تنافسهم لتكون الأقوى.`;
 $('tmodel').value=localStorage.getItem('walow_tm')||$('tmodel').value;
 $('imodel').value=localStorage.getItem('walow_im')||$('imodel').value;
-function saveSet(){localStorage.setItem('walow_key',$('key').value.trim());localStorage.setItem('walow_tm',$('tmodel').value.trim());localStorage.setItem('walow_im',$('imodel').value.trim());$('saved').textContent='تم الحفظ ✓'}
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b))});
+function saveSet(){[['key','walow_key'],['tmodel','walow_tm'],['imodel','walow_im'],['cfid','walow_cfid'],['cftok','walow_cftok'],['ghtok','walow_ghtok'],['ghrepo','walow_ghrepo'],['memory','walow_memory']].forEach(([id,k])=>{const e=$(id);if(e)localStorage.setItem(k,e.value.trim())});$('saved').textContent='تم الحفظ ✓ '+new Date().toLocaleTimeString()}
+['key','ghtok','ghrepo','memory','cfid','cftok'].forEach(id=>{const e=$(id);if(e)e.addEventListener('input',()=>saveSet())});
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;['key','ghtok','ghrepo','memory','cfid','cftok'].forEach(id=>{const e=$(id);if(e)e.addEventListener('input',()=>saveSet())});
+document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b))});
 $('files').onchange=async e=>{projectFiles=[];for(const f of e.target.files){projectFiles.push({name:f.name,text:await f.text()})}$('filelist').innerHTML=projectFiles.map(f=>'📄 '+f.name+' ('+f.text.length+' حرف)').join('<br>')};
 function addMsg(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('chat').appendChild(d);d.scrollIntoView();return d}
 const SYS={chat:'أنت Walow AI Code Pro، مساعد عربي بالفصحى، واضح ومباشر.',
@@ -77,10 +94,15 @@ agent:'أنت وكيل برمجة. ممنوع الاستجواب نهائيا: �
 async function gemini(parts,model){const k=$('key').value.trim();if(!k)throw new Error('ضع مفتاح Gemini في الإعدادات أولا');
 const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
 const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
-async function send(promptOverride){const q=promptOverride||$('inp').value.trim();if(!q)return;addMsg(q,true);const wait=addMsg('...يفكر');
+async function send(promptOverride){const q=promptOverride||$('inp').value.trim();if(!q)return;$('inp').value='';addMsg(q,true);
+histories[mode].push({t:q,me:true});saveHistories();
+const wait=addMsg('...يفكر');
 let ctx=($('memory').value.trim()?'\n\n--- ذاكرة طويلة عن المستخدم، التزم بها دائما ---\n'+$('memory').value.trim():'')+projectFiles.map(f=>'\n\n--- ملف: '+f.name+' ---\n'+f.text.slice(0,60000)).join('');
-try{const j=await gemini([{text:SYS[mode]+ctx+'\n\nالطلب: '+q}],$('tmodel').value.trim());
-const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
+let histTxt='';
+if(linked){histTxt=Object.keys(histories).map(m=>histories[m].map(x=>'['+m+'] '+(x.me?'المستخدم: ':'الرد: ')+x.t.replace(/```[\s\S]*?```/g,'[كود سُلّم]')).join('\n')).join('\n').slice(-30000)}
+else histTxt=histories[mode].slice(0,-1).map(x=>(x.me?'المستخدم: ':'الرد: ')+x.t.replace(/```[\s\S]*?```/g,'[كود سُلّم]')).join('\n').slice(-30000);
+try{const j=await gemini([{text:SYS[mode]+ctx+(histTxt?'\n\n--- المحادثة السابقة'+(linked?' (الدردشة والوكيل مربوطان، افهم ما دار في الاثنين وابنِ عليه)':'')+' ---\n'+histTxt:'')+'\n\nالطلب الحالي: '+q}],$('tmodel').value.trim());
+const t=j.candidates[0].content.parts.map(p=>p.text||'').join('');wait.textContent=t;histories[mode].push({t:t,me:false});saveHistories();codeTools(t)}catch(e){wait.textContent='خطأ: '+e.message}}
 function codeTools(t){const m=t.match(/```(?:html)?\n([\s\S]*?)```/);if(!m)return;const code=m[1];
 const d=document.createElement('div');d.className='row';
 d.innerHTML='<button>نسخ الكود</button><button>تنزيل index.html</button><button>معاينة حية</button>';
@@ -134,4 +156,42 @@ function restoreSnap(){try{const s=JSON.parse(localStorage.getItem('walow_snap')
 if(!s.length){alert('لا نسخة سابقة محفوظة');return}
 wsFiles=s;renderTree();const i=wsFiles.find(f=>f.name==='index.html');if(i)openWs('index.html');
 termPrint('↩️ استرجعت النسخة السابقة ('+s.length+' ملفا)')}catch(e){alert(e.message)}}
+
+let histories={chat:[],coder:[],analyze:[],agent:[]};
+try{Object.assign(histories,JSON.parse(localStorage.getItem('walow_histories')||'{}'))}catch(e){}
+let linked=localStorage.getItem('walow_linked')==='1';
+function saveHistories(){try{localStorage.setItem('walow_histories',JSON.stringify(histories))}catch(e){}}
+function paintLink(){$('linkBtn').textContent=linked?'🔗 الربط: شغّال':'🔗 الربط: مطفي';$('linkBtn').classList.toggle('on',linked)}
+function toggleLink(){linked=!linked;localStorage.setItem('walow_linked',linked?'1':'0');paintLink();
+addMsg(linked?'🔗 ربطت الدردشة بالوكيل: كل واحد يقرأ كلام الآخر ويفهمه.':'🔓 فككت الربط: كل واحد وحده لا يعرف كلام الآخر.',false)}
+paintLink();
+function newChat(){if(histories[mode].length)saveArchive(true);
+histories[mode]=[];saveHistories();$('chat').innerHTML='';
+addMsg('🆕 محادثة جديدة في وضع '+(mode==='agent'?'الوكيل':mode==='chat'?'الدردشة':mode)+'. السابقة محفوظة في الأرشيف.',false)}
+function getArchive(){try{return JSON.parse(localStorage.getItem('walow_archive')||'[]')}catch(e){return[]}}
+function saveArchive(silent){const msgs=histories[mode];
+if(!msgs.length){if(!silent)alert('لا محادثة لحفظها بعد');return}
+const arc=getArchive();
+arc.unshift({date:new Date().toLocaleString('ar'),mode:mode,title:(msgs.find(m=>m.me)||{}).t?.slice(0,40)||'محادثة',msgs:msgs});
+localStorage.setItem('walow_archive',JSON.stringify(arc.slice(0,50)));
+if(!silent)addMsg('💾 حُفظت المحادثة في الأرشيف. افتحها بزر 🗄️ أرشيف الدردشات متى شئت.',false)}
+function showArchive(){const arc=getArchive();const d=$('archive');
+if(!arc.length){d.innerHTML='<small>الأرشيف فارغ، احفظ محادثة أولا بزر 💾</small>';return}
+d.innerHTML='<b>🗄️ أرشيف الدردشات المحفوظة</b>'+arc.map((a,i)=>
+'<div class="row"><span style="flex:1">💬 '+a.title+'<br><small>'+a.date+' — '+(a.mode==='agent'?'وكيل':'دردشة')+' — '+a.msgs.length+' رسالة</small></span>'+
+'<button class="ghost" onclick="restoreArchive('+i+')">فتح</button>'+
+'<button class="ghost" onclick="delArchive('+i+')">🗑️</button></div>').join('')}
+function restoreArchive(i){const a=getArchive()[i];if(!a)return;
+mode=a.mode;histories[mode]=a.msgs;saveHistories();
+document.querySelectorAll('#modes button[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===mode));
+$('chat').innerHTML='';a.msgs.forEach(m=>addMsg(m.t,m.me));
+addMsg('🗄️ فتحت المحادثة المحفوظة، أكمل من حيث وقفت.',false)}
+function delArchive(i){const arc=getArchive();arc.splice(i,1);
+localStorage.setItem('walow_archive',JSON.stringify(arc));showArchive()}
+function voiceCmd(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert('المتصفح لا يدعم المايك، جرّب كروم واسمح بالميكروفون');return}
+const r=new SR();r.lang='ar-SA';
+r.onresult=e=>{$('inp').value=e.results[0][0].transcript;send()};
+r.onerror=()=>alert('لم أسمعك، قرّب الهاتف واسمح بالميكروفون');
+r.start();$('inp').placeholder='🎤 أسمعك... تكلم الآن'}
 </script></body></html>
