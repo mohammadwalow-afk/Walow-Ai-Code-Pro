@@ -47,7 +47,7 @@ small{opacity:.8}
 <div class="row"><input id="ghtok" type="password" placeholder="مفتاح GitHub Token (للرفع بنقرة)" style="flex:1">
 <input id="ghrepo" placeholder="المستودع: username/repo" style="flex:1"></div>
 <textarea id="memory" rows="2" placeholder="🧠 ذاكرة الطفل الطويلة: اكتب ما يجب أن يتذكره دائما، مثال: اسمي أبو يوسف، أحب الأزرق، تطبيقاتي بالفصحى"></textarea>
-<button onclick="saveSet()">حفظ الإعدادات</button> <small id="saved"></small></div>
+<button onclick="saveSet()">حفظ الإعدادات</button> <button onclick="pushNow()">🐙⬆️ ارفع إلى GitHub الآن</button> <small id="pushmsg"></small> <small id="saved"></small></div>
 
 <div class="card"><b>ملفات المشروع</b><br><small>ارفع عدة ملفات دفعة واحدة، يقرأها التطبيق بنفسه.</small>
 <input type="file" id="files" multiple>
@@ -92,8 +92,13 @@ coder:'أنت مبرمج خبير. الكود بالإنجليزية فقط وا
 analyze:'حلّل الكود المرفق: الأخطاء، سببها، والإصلاح الكامل. الكود بالإنجليزية والشرح بالفصحى.',
 agent:'أنت وكيل برمجة. ممنوع الاستجواب نهائيا: لا تسأل عن اللغة أو التصميم أو الدوال، افترض الافتراضات بنفسك (ملف HTML واحد، تصميم داكن أزرق، كل الدوال المعتادة). اعرض خطة قصيرة بعلامات ✅ ثم سلّم الملف الكامل فقط داخل كتلة كود واحدة. لا تقرير نواقص ولا أسئلة.'};
 async function gemini(parts,model){const k=$('key').value.trim();if(!k)throw new Error('ضع مفتاح Gemini في الإعدادات أولا');
-const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
-const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
+let list=(model&&model!=='auto')?[model]:['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'];
+let lastErr=null;
+for(const m of list){try{
+const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});
+const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+return j}catch(e){lastErr=e;if(/API key|API_KEY/.test(e.message))throw e}}
+throw lastErr}
 async function send(promptOverride){const q=promptOverride||$('inp').value.trim();if(!q)return;$('inp').value='';addMsg(q,true);
 histories[mode].push({t:q,me:true});saveHistories();
 const wait=addMsg('...يفكر');
@@ -194,4 +199,25 @@ const r=new SR();r.lang='ar-SA';
 r.onresult=e=>{$('inp').value=e.results[0][0].transcript;send()};
 r.onerror=()=>alert('لم أسمعك، قرّب الهاتف واسمح بالميكروفون');
 r.start();$('inp').placeholder='🎤 أسمعك... تكلم الآن'}
+
+async function pushNow(){const tok=$('ghtok').value.trim(),repo=$('ghrepo').value.trim();
+if(!tok||!/^[^/]+\/[^/]+$/.test(repo)){$('pushmsg').textContent='املأ التوكن والمستودع أولا';return}
+let files=[];
+if(typeof wsFiles!=='undefined'&&wsFiles.length)files=wsFiles;
+else if(projectFiles.length)files=projectFiles;
+else{const all=[...(histories.agent||[]),...(histories.coder||[])].reverse();
+for(const m of all){const mm=m.t.match(/```(?:html)?\n([\s\S]*?)```/);if(mm){files=[{name:'index.html',text:mm[1]}];break}}}
+if(!files.length){$('pushmsg').textContent='لا ملفات بعد، اطلب من الوكيل بناء تطبيق أولا';return}
+$('pushmsg').textContent='🐙 يرفع إلى '+repo+' ...';
+let ok=0;
+for(const f of files){try{
+let sha=null;const g=await fetch('https://api.github.com/repos/'+repo+'/contents/'+f.name,{headers:{Authorization:'Bearer '+tok}});
+if(g.ok)sha=(await g.json()).sha;
+const body={message:'Walow AI Code Pro: '+f.name,content:btoa(unescape(encodeURIComponent(f.text)))};
+if(sha)body.sha=sha;
+const r=await fetch('https://api.github.com/repos/'+repo+'/contents/'+f.name,{method:'PUT',
+headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)});
+if(r.ok)ok++;else $('pushmsg').textContent='❌ '+f.name+' HTTP '+r.status;
+}catch(e){$('pushmsg').textContent='❌ '+e.message}}
+if(ok)$('pushmsg').textContent='✅ رفع '+ok+' ملفا إلى '+repo}
 </script></body></html>
